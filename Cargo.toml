@@ -1,0 +1,16 @@
+[workspace]
+members = [
+  "apps/desktop/src-tauri",
+  "crates/linkops-domain",
+  "crates/linkops-core",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+
+[workspace.dependencies]
+linkops-domain = { path = "crates/linkops-domain" }
+linkops-core = { path = "crates/linkops-core" }

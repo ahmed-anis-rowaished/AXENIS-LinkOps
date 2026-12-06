@@ -1,0 +1,21 @@
+{
+  "name": "axenis-linkops",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @axenis/desktop dev",
+    "tauri:dev": "pnpm --filter @axenis/desktop tauri dev",
+    "build:web": "pnpm --filter @axenis/desktop build:web",
+    "build:native": "pnpm --filter @axenis/desktop tauri build --no-bundle",
+    "typecheck": "pnpm --filter @axenis/desktop typecheck",
+    "lint": "pnpm --filter @axenis/desktop lint",
+    "format": "pnpm --filter @axenis/desktop format",
+    "format:check": "pnpm --filter @axenis/desktop format:check",
+    "test:web": "pnpm --filter @axenis/desktop test",
+    "test:rust": "cargo test --workspace"
+  }
+}

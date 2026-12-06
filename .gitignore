@@ -19,6 +19,12 @@ dist/
 target/
 playwright-report/
 test-results/
+*.log
+*.tmp
+*.bak
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/icons/*
+!apps/desktop/src-tauri/icons/icon.ico
 .idea/
 .vscode/
 Thumbs.db

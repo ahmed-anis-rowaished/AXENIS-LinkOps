@@ -2,20 +2,20 @@
 
 ## Status and boundaries
 
-This is a **proposed** architecture for the local edition. No runtime exists. Tauri v2 hosts React/TypeScript presentation; Rust owns application use cases and device operations; SQLite stores local workspace state. The domain does not import Tauri, SQLx or vendor libraries.
+This is the architecture for the local edition. P01-02 implements a minimal Tauri v2/React/TypeScript host and Rust status use case; all network and storage sections below remain proposed. SQLite is reserved for P01-03. The domain does not import Tauri, SQLx or vendor libraries.
 
-\`\`\`mermaid
+```mermaid
 flowchart LR
  UI[React UI] --> API[Tauri command boundary]
  API --> APP[Application use cases]
  BG[Background coordinator] --> APP
  APP --> DOM[Domain models and ports]
- DB[SQLite repository] -.implements.-> DOM
- VAULT[Credential vault] -.implements.-> DOM
- AD[Device adapters] -.implements.-> DOM
+ DB[SQLite repository] -.->|implements| DOM
+ VAULT[Credential vault] -.->|implements| DOM
+ AD[Device adapters] -.->|implements| DOM
  AD --> PROTO[Network protocols]
- INT[Future optional AXENIS integration] -.future port.-> DOM
-\`\`\`
+ INT[Future optional AXENIS integration] -.->|future port| DOM
+```
 
 Presentation owns navigation, localization, feedback and visualization, never credentials or privileged commands. Application owns workflows, authorization context, jobs and transaction boundaries. Domain owns identities, interfaces, links, VLANs, allocations, capabilities, incidents and invariants. Infrastructure owns SQLx repositories, vault, transports, adapters, files and logs. Background coordination owns polling and incident scheduling. Future integration has no 1.0 implementation.
 
@@ -32,3 +32,11 @@ Device writes need explicit authorization, compatibility check, backup, diff, pr
 apps/desktop owns Tauri and UI. crates/linkops-domain contains pure models/ports; linkops-core use cases; linkops-storage SQLx; linkops-security vault/policy; linkops-protocols transports; linkops-discovery observations; linkops-adapters vendor implementations; linkops-telemetry scheduling; linkops-topology evidence graph; linkops-ipam allocations; linkops-diagnostics incident evidence; linkops-provisioning safe jobs; linkops-service future Windows service; linkops-integration future AXENIS contracts. packages owns shared UI code, adapters compatibility metadata, profiles examples, migrations SQLite changes, fixtures synthetic data, tests cross-layer tests, scripts maintenance and docs decisions. All paths are **planned only**, introduced incrementally.
 
 P01 reviews dependency and trust boundaries; P02 tests mock transports and scope; P03 verifies adapters; P04 tests scheduler/topology/service; P06 tests recovery faults; P08 qualifies Windows offline installer, performance and security.
+
+## Implemented P01-02 slice
+
+The development-only CSP permits local Vite HMR over ws://127.0.0.1:1420 and inline development styles. These allowances are absent from the production CSP.
+
+The actual workspace has apps/desktop, crates/linkops-domain and crates/linkops-core. The domain validates product identity and enumerates build/local modes. Core owns ApplicationStatusService and lifecycle state. The Tauri composition root registers only `get_runtime_status`, maps typed core results to an allowlisted JSON response and converts failures to safe code/message pairs. The frontend's dedicated native module checks for Tauri, validates response shape and distinguishes browser preview from command failure. UI tests use mocked IPC and do not count as native IPC proof.
+
+The production CSP permits bundled self resources and Tauri IPC only; the single main-window capability grants the status command. `tauri_build::AppManifest` restricts that custom command to a generated permission. No shell, filesystem, HTTP, SQL, updater or account plugin is installed. The internal identifier `com.axenis.linkops` is proposed for owner approval before data/install paths depend on it.
