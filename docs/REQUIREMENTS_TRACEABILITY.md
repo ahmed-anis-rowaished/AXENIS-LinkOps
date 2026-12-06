@@ -23,3 +23,12 @@ Stable IDs map to design and future acceptance evidence. Classification follows 
 | LO-017 | OUT OF SCOPE | Billing/CRM/vouchers/accounting | PROJECT_CONTEXT | P01 architecture review |
 
 New requirements receive immutable IDs; retired IDs remain recorded. P01-01 review checks that every MUST has a design and a future evidence path, not that implementation tests have run.
+
+## P01-02 foundation requirements
+
+| ID | Class | Requirement | Implementation | Evidence |
+| --- | --- | --- | --- | --- |
+| LO-018 | MUST | Native read-only status from Rust, distinct from product readiness | linkops-domain/core and Tauri command | 6/6 Rust tests; native release window displayed actual status via IPC |
+| LO-019 | MUST | Browser preview never pretends to be native | typed frontend boundary | Vitest fallback test passed |
+| LO-020 | MUST | Restricted Tauri command and CSP surface | build manifest, main capability, CSP | config review; native launch/IPC passed; full security audit deferred |
+| LO-021 | MUST | Reproducible foundation build | pnpm/Cargo workspaces and lockfiles | frozen pnpm install, locked Cargo check/tests, native release no-bundle build passed on Windows 11 |

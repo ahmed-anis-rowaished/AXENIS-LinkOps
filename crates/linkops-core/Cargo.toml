@@ -1,0 +1,11 @@
+[package]
+name = "linkops-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+linkops-domain.workspace = true
+
+[lib]
+path = "src/lib.rs"

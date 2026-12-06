@@ -1,6 +1,6 @@
 # Master development roadmap
 
-Only P01-01 is authorized by the source task. Task numbers are stable. Each audit gates the next phase; corrective work receives separate IDs. Milestones indicate targets, not released software.
+P01-02 is the current assigned task. Task numbers are stable. Each audit gates the next phase; corrective work receives separate IDs. Milestones indicate targets, not released software.
 
 | Phase / target | Tasks in required order | Audit |
 | --- | --- | --- |
