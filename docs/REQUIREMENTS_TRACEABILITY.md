@@ -24,6 +24,21 @@ Stable IDs map to design and future acceptance evidence. Classification follows 
 
 New requirements receive immutable IDs; retired IDs remain recorded. P01-01 review checks that every MUST has a design and a future evidence path, not that implementation tests have run.
 
+## P01-03 local storage evidence
+
+| ID | Status in P01-03 | Evidence and remaining boundary |
+| --- | --- | --- |
+| LO-001 | Implemented locally; offline-host qualification pending | File-backed SQLite, DPAPI and no account/cloud API; complete disconnected-host test remains P08 |
+| LO-002 | Implemented; migration upgrade fault matrix partial | Three SQLx migrations, FK/WAL/PRAGMA validation, repeat init, corruption/newer-schema and protected snapshot tests |
+| LO-004 | Partial | Random UUID for inventory device; exact model/firmware identity and physical verification remain P02/P03 |
+| LO-006 | Partial | Current-user DPAPI, context binding and owner ACL; SSH host verification and cross-user proof remain future work |
+| LO-010 | Partial | Single native process lock and one-connection pool; service IPC is not implemented |
+| LO-016 | Deferred | No account, mapping, sync or remote identity; local UUIDs remain independent |
+| LO-022 | Implemented foundation | Read-only sanitized storage state and separate native-core readiness |
+| LO-023 | Partial | Database-only DPAPI-protected snapshot and isolated restore; portable credential recovery deferred |
+
+P01-03 inventory entities are storage primitives. They do not constitute discovery, management, monitoring, IPAM allocation or hardware compatibility evidence.
+
 ## P01-02 foundation requirements
 
 | ID | Class | Requirement | Implementation | Evidence |

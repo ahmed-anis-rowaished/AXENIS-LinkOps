@@ -1,5 +1,5 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
-import type { RuntimeStatus } from '../../types/runtime'
+import type { LocalStorageStatus, RuntimeStatus } from '../../types/runtime'
 
 export class NativeRuntimeError extends Error {
   constructor(
@@ -59,4 +59,54 @@ export async function getRuntimeStatus(): Promise<RuntimeStatus> {
   } catch (error) {
     throw toNativeRuntimeError(error)
   }
+}
+
+export async function getLocalStorageStatus(): Promise<LocalStorageStatus> {
+  if (!isTauri())
+    throw new NativeRuntimeError(
+      'NATIVE_UNAVAILABLE',
+      'This browser preview cannot access local storage.',
+    )
+  let response: unknown
+  try {
+    response = await invoke('get_local_storage_status')
+  } catch (error) {
+    throw toNativeRuntimeError(error)
+  }
+  if (typeof response !== 'object' || response === null) {
+    throw new NativeRuntimeError(
+      'INVALID_NATIVE_RESPONSE',
+      'The native storage status is invalid.',
+    )
+  }
+  const value = response as Record<string, unknown>
+  if (
+    ![
+      'initializing',
+      'ready',
+      'unavailable',
+      'busy',
+      'incompatible_schema',
+      'integrity_failed',
+      'migration_failed',
+      'permission_denied',
+    ].includes(String(value.databaseState)) ||
+    !['initializing', 'ready', 'unavailable'].includes(
+      String(value.vaultState),
+    ) ||
+    !(
+      value.schemaVersion === null ||
+      (typeof value.schemaVersion === 'number' &&
+        Number.isInteger(value.schemaVersion))
+    ) ||
+    typeof value.workspaceInitialized !== 'boolean' ||
+    typeof value.operatorInitialized !== 'boolean' ||
+    !(value.errorCode === null || typeof value.errorCode === 'string')
+  ) {
+    throw new NativeRuntimeError(
+      'INVALID_NATIVE_RESPONSE',
+      'The native storage status is invalid.',
+    )
+  }
+  return response as LocalStorageStatus
 }

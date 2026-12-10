@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { getRuntimeStatus, toNativeRuntimeError } from '../lib/native/runtime'
-import type { RuntimeView } from '../types/runtime'
+import {
+  getLocalStorageStatus,
+  getRuntimeStatus,
+  toNativeRuntimeError,
+} from '../lib/native/runtime'
+import type { LocalStorageStatus, RuntimeView } from '../types/runtime'
 import '../styles/app.css'
 
 const plannedModules = [
-  ['Local database', 'Not implemented — PROMPT 03'],
   ['Application design system', 'Planned — PROMPT 04'],
   ['Network discovery', 'Not implemented'],
   ['Device management', 'Not implemented'],
@@ -15,13 +18,33 @@ const plannedModules = [
 export function App() {
   const [attempt, setAttempt] = useState(0)
   const [view, setView] = useState<RuntimeView>({ kind: 'loading' })
+  const [storage, setStorage] = useState<LocalStorageStatus | null>(null)
+  const [storageError, setStorageError] = useState(false)
 
   useEffect(() => {
     let active = true
+    let pollTimer: ReturnType<typeof setTimeout> | undefined
+    const pollStorage = () => {
+      getLocalStorageStatus()
+        .then((value) => {
+          if (!active) return
+          setStorage(value)
+          if (value.databaseState === 'initializing')
+            pollTimer = setTimeout(pollStorage, 500)
+        })
+        .catch(() => {
+          if (active) setStorageError(true)
+        })
+    }
     setView({ kind: 'loading' })
+    setStorage(null)
+    setStorageError(false)
     getRuntimeStatus()
       .then((status) => {
-        if (active) setView({ kind: 'ready', status })
+        if (active) {
+          setView({ kind: 'ready', status })
+          pollStorage()
+        }
       })
       .catch((error: unknown) => {
         if (!active) return
@@ -34,6 +57,7 @@ export function App() {
       })
     return () => {
       active = false
+      if (pollTimer) clearTimeout(pollTimer)
     }
   }, [attempt])
 
@@ -143,6 +167,62 @@ export function App() {
                 </button>
               </div>
             )}
+          </div>
+
+          <div className="panel storage-panel">
+            <span className="section-kicker">LOCAL DATA</span>
+            <h2>Storage and protection</h2>
+            {view.kind === 'unavailable' ? (
+              <p>Native local storage is unavailable in browser preview.</p>
+            ) : storageError ? (
+              <p role="alert">Storage status could not be verified.</p>
+            ) : storage === null || storage.databaseState === 'initializing' ? (
+              <p>Checking protected local storage…</p>
+            ) : storage.databaseState === 'ready' ? (
+              <dl className="runtime-facts">
+                <div>
+                  <dt>SQLite</dt>
+                  <dd>Ready · schema {storage.schemaVersion}</dd>
+                </div>
+                <div>
+                  <dt>Workspace</dt>
+                  <dd>
+                    {storage.workspaceInitialized
+                      ? 'Initialized'
+                      : 'Unavailable'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Local operator</dt>
+                  <dd>
+                    {storage.operatorInitialized
+                      ? 'Initialized'
+                      : 'Unavailable'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Credential vault</dt>
+                  <dd>
+                    {storage.vaultState === 'ready'
+                      ? 'Available'
+                      : 'Unavailable'}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <p role="alert">
+                Local storage unavailable ·{' '}
+                {storage.errorCode ?? 'STORAGE_UNAVAILABLE'}. Restart or inspect
+                local data permissions; no data was reset.
+              </p>
+            )}
+            {storage?.databaseState === 'ready' &&
+              storage.vaultState !== 'ready' && (
+                <p role="alert">
+                  Credential vault unavailable. Protected operations are
+                  disabled.
+                </p>
+              )}
           </div>
 
           <div className="panel roadmap-panel">

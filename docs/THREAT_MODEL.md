@@ -16,4 +16,4 @@ Assets: device credentials, network configuration, topology/IPAM, backups, audit
 | Polling DoS / unauthorized discovery | explicit scopes, rate/concurrency caps, backpressure | load and scope tests |
 | Future identity linking leak | separate linking from sync, explicit consent and outbound allowlist | P09 threat re-review |
 
-No real device, network or credential was tested in P01-01. Controls are design requirements. Highest unresolved risks are service identity/DPAPI, device-specific recovery and legacy plaintext protocols.
+No real device, network or production credential was tested in P01-03. Synthetic DPAPI and local SQLite tests cover the current-user foundation only. Same-user process compromise, administrator access, full disk theft without OS volume encryption, and a future service identity remain residual risks. Credential blobs and database backups are DPAPI-bound; active SQLite contents rely on owner ACLs. No claim of cryptographic audit tamper resistance is made. Device recovery and legacy plaintext protocols remain untested.

@@ -1,5 +1,7 @@
 # Risk register
 
+P01-03 residual risks: a future service identity cannot assume current-user DPAPI access; a same-user malicious process or administrator can read/tamper with owner-scoped local data; SQLite and filesystem changes are not one transaction, so encrypted orphan cleanup remains manual; database-only backups omit credential files and cannot be advertised as portable. Cross-user ACL/DPAPI and Windows 10 qualification remain unverified. See [credential vault](CREDENTIAL_VAULT.md) and [recovery](LOCAL_DATA_RECOVERY.md).
+
 | ID | Severity | Risk and evidence | Mitigation / owner decision |
 | --- | --- | --- | --- |
 | R-01 | Critical | Service account may not decrypt per-user DPAPI secrets | keep user-owned coordinator until IPC/identity prototype proves safe; ADR-0007 |

@@ -1,5 +1,11 @@
 # Development environment readiness
 
+## P01-03 local data
+
+Native startup resolves Tauri's user-local application-data directory for `com.axenis.linkops`, then selects `development` for debug or `production` for release. The app creates restricted `data` and `vault` directories; `backups` is created only when a protected snapshot is needed. Never point tests at either runtime directory: Rust tests use `tempfile` directories. A storage error appears as a safe code in the UI and does not reset the database. The release build mode in the status screen describes compilation, not product readiness. See [migrations](DATABASE_MIGRATIONS.md) and [recovery](LOCAL_DATA_RECOVERY.md).
+
+Run `cargo test --workspace --locked`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `pnpm test:web`, and `pnpm build:native` from the repository root. The pinned Rust 1.100.1 satisfies SQLx 0.9.1's Rust 1.94 minimum. No Windows service, login, network adapter or firewall setup is part of this task.
+
 ## P01-01 baseline (historical)
 
 Observed on 2026-12-05 in the local Windows workspace. Checks were read-only. No package, PATH, firewall, service, network adapter or VM was changed. Availability does not prove toolchain compatibility.

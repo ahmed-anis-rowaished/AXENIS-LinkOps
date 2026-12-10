@@ -1,6 +1,6 @@
 # Dependency and licensing review
 
-P01-02 pins only its foundation dependencies. The owner must select the repository license; upstream licenses do not license this product. The exact npm and Cargo dependency graphs are recorded in pnpm-lock.yaml and Cargo.lock.
+P01-03 adds SQLx 0.9.1 (MIT OR Apache-2.0, Rust 1.94+), Tokio 1.x, UUID 1.x, thiserror 2, zeroize 1.x and windows-sys 0.61.2 for native DPAPI/ACL. `tempfile` is test-only. SQLx uses bundled SQLite; no cloud database, account or network client is introduced. Workspace MSRV is 1.94 and local pinned Rust remains 1.100.1. Dependency versions are captured by Cargo.lock. The owner must select the repository license; upstream licenses do not license this product. The exact npm and Cargo graphs are in pnpm-lock.yaml and Cargo.lock.
 
 | Selected package | Version | Reason / constraint | License |
 | --- | --- | --- | --- |
@@ -14,18 +14,18 @@ P01-02 pins only its foundation dependencies. The owner must select the reposito
 | Prettier | 3.10.2 | formatting only | MIT |
 | Node.js + pnpm | 24.19.0 + 11.19.0 locally | jsdom 31 requires Node 24.15+; pnpm version pinned in root package | Node MIT; pnpm MIT |
 
-Verified 2026-12-06 via npm package metadata, crates.io metadata and local installation. Rust 1.100.1 for x86_64-pc-windows-msvc is pinned in rust-toolchain.toml with rustfmt and clippy; the workspace MSRV remains 1.92. `cargo generate-lockfile` resolved 405 packages, `cargo check --workspace --locked`, six Rust tests and Clippy passed on Windows 11. `pnpm audit --audit-level high` reported no known vulnerabilities at this time; this does not replace release security review. Native release build and launch verification are recorded separately in IMPLEMENTATION_STATUS.
+P01-02 verified its original dependencies on 2026-12-06 via npm and crates.io metadata and local installation. Rust 1.100.1 for x86_64-pc-windows-msvc remains pinned. The original foundation used MSRV 1.92 and 405 locked packages; P01-03 raised MSRV to 1.94 for SQLx and updated Cargo.lock. `pnpm audit --audit-level high` found no known vulnerabilities at P01-02 review time; this is not a release security audit. Current build and test evidence is recorded in IMPLEMENTATION_STATUS.
 
 | Candidate | Role and decision | Review / alternative |
 | --- | --- | --- |
 | Tauri v2 and Rust | implemented desktop/native foundation; Tokio deferred as a direct dependency | Windows requires C++ Build Tools, WebView2 and MSVC Rust; compare Electron size/process model if later qualification fails |
 | React, TypeScript, Vite, pnpm | proposed UI/toolchain | lockfile and offline install test; compare simpler UI only if requirements change |
-| SQLite, SQLx | proposed local store | SQLx SQLite links libsqlite3; test migrations and WAL on Windows; compare rusqlite for simpler sync layer |
+| SQLite, SQLx | implemented local store | Bundled SQLite, migrations and WAL tested on Windows; performance/recovery qualification remains |
 | Tailwind, shadcn/ui, Lucide, Zustand, i18next | proposed UI/localization | check each package/source license, accessibility and RTL; no remote assets |
 | React Flow, ELK.js, ECharts | topology/layout/charts | verify commercial redistribution terms, bundle size and large-graph behavior |
 | MapLibre GL JS | future optional maps | offline tiles/data licensing; no mandatory remote map |
 | SSH/SNMP libraries | protocol candidates only | review algorithms, maintenance, license and physical interoperability before selection |
-| Windows DPAPI | proposed secret protection | service identity conflict requires proof; compare reviewed Windows Credential Manager integration |
+| Windows DPAPI | implemented current-user secret protection | Same-user and administrator limits; cross-user/service compatibility remains unverified |
 
 Official references reviewed on 2026-12-05: [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/), [Tauri architecture/license](https://v2.tauri.app/concept/architecture/), [SQLx documentation](https://docs.rs/sqlx/latest/sqlx/). Other dependency license/maintenance checks remain **unverified**; no blanket compatibility claim is made.
 
