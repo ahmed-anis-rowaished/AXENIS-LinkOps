@@ -4,5 +4,5 @@
   "description": "Read-only native status for the bundled main window.",
   "windows": ["main"],
   "local": true,
-  "permissions": ["allow-get-runtime-status"]
+  "permissions": ["allow-get-runtime-status", "allow-get-local-storage-status"]
 }

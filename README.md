@@ -2,7 +2,7 @@
 
 **Configure. Connect. Control.**
 
-AXENIS LinkOps is a planned Windows desktop platform for multi-vendor network discovery, inventory, monitoring, diagnostics, topology, IPAM and controlled provisioning. Version 1.0 targets fully local, offline-capable operation. The repository now contains an **unreleased P01-02 desktop foundation**: a Tauri window with a read-only native status command. There is no database, device management or certified hardware support.
+AXENIS LinkOps is a planned Windows desktop platform for multi-vendor network discovery, inventory, monitoring, diagnostics, topology, IPAM and controlled provisioning. Version 1.0 targets fully local, offline-capable operation. The repository contains an **unreleased P01-03 local storage foundation**: a Tauri window, read-only native status, SQLite migrations and a Windows user-scoped DPAPI vault. Inventory tables are storage primitives only. There is no device management or certified hardware support.
 
 Start with [project context](docs/PROJECT_CONTEXT.md), [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [implementation status](docs/IMPLEMENTATION_STATUS.md) and [setup](docs/SETUP.md). Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
@@ -18,10 +18,12 @@ pnpm tauri:dev
 pnpm typecheck
 pnpm lint
 pnpm test:web
-cargo test --workspace
+cargo test --workspace --locked
 pnpm build:native
 ```
 
 The native build uses Tauri's `--no-bundle` option; it does not create a production installer. The browser preview from `pnpm dev` explicitly reports that the Rust runtime is unavailable. Application version `0.1.0` is an internal development version, not a release.
 
 The release executable was launched locally on Windows 11 without Vite; its native status result is shown in the [P01-02 screenshot](docs/evidence/p01-02-native-status.png). Windows 10 and disconnected-host qualification remain future checks.
+
+P01-03 stores development data under the Windows local app-data directory in a separate `development` partition; release builds use `production`. See [database migrations](docs/DATABASE_MIGRATIONS.md), [credential vault](docs/CREDENTIAL_VAULT.md) and [local recovery](docs/LOCAL_DATA_RECOVERY.md). A database backup excludes credential blobs and is bound to the current Windows DPAPI user.

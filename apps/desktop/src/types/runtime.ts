@@ -9,6 +9,23 @@ export interface RuntimeStatus {
   nativeCoreReady: boolean
 }
 
+export interface LocalStorageStatus {
+  databaseState:
+    | 'initializing'
+    | 'ready'
+    | 'unavailable'
+    | 'busy'
+    | 'incompatible_schema'
+    | 'integrity_failed'
+    | 'migration_failed'
+    | 'permission_denied'
+  schemaVersion: number | null
+  workspaceInitialized: boolean
+  operatorInitialized: boolean
+  vaultState: 'initializing' | 'ready' | 'unavailable'
+  errorCode: string | null
+}
+
 export type RuntimeView =
   | { kind: 'loading' }
   | { kind: 'ready'; status: RuntimeStatus }

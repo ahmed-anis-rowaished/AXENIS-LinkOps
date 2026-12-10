@@ -19,5 +19,7 @@ tauri-build = { version = "=2.8.0", features = [] }
 [dependencies]
 linkops-domain.workspace = true
 linkops-core.workspace = true
+linkops-storage.workspace = true
+linkops-security.workspace = true
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "=2.13.0", features = [] }

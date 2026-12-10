@@ -1,5 +1,7 @@
 # Local data architecture
 
+P01-03 implements the eleven foundation tables and SQLx migrations described in [database migrations](DATABASE_MIGRATIONS.md). The larger table below remains a future design candidate, not a list of implemented tables. SQLx uses one file-backed writer connection with verified foreign keys, WAL, five-second busy timeout and FULL synchronous mode. Database-only snapshots use `VACUUM INTO`, then current-user DPAPI protection; see [recovery](LOCAL_DATA_RECOVERY.md).
+
 SQLite via SQLx is proposed. Enable foreign keys per connection, WAL where supported, a busy timeout, short transactions and a single authoritative write coordinator. Use UTC timestamps and stable UUIDs for local entities. Do not use IP as a device key. Versioned forward migrations run after a protected backup; reject unsupported newer schemas. Test interrupted migration recovery. No migration files exist in P01-01.
 
 ## Candidate relational model

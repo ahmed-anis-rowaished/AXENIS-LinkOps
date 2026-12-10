@@ -4,3 +4,4 @@
 *.ts text eol=lf
 *.tsx text eol=lf
 *.json text eol=lf
+*.sql text eol=lf

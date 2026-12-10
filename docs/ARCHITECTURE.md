@@ -2,7 +2,7 @@
 
 ## Status and boundaries
 
-This is the architecture for the local edition. P01-02 implements a minimal Tauri v2/React/TypeScript host and Rust status use case; all network and storage sections below remain proposed. SQLite is reserved for P01-03. The domain does not import Tauri, SQLx or vendor libraries.
+This is the architecture for the local edition. P01-02 implemented the minimal Tauri v2/React/TypeScript host and Rust status use case. P01-03 implements the local SQLite and DPAPI foundation; the broader network sections below remain proposed. The domain does not import Tauri, SQLx or vendor libraries.
 
 ```mermaid
 flowchart LR
@@ -39,4 +39,8 @@ The development-only CSP permits local Vite HMR over ws://127.0.0.1:1420 and inl
 
 The actual workspace has apps/desktop, crates/linkops-domain and crates/linkops-core. The domain validates product identity and enumerates build/local modes. Core owns ApplicationStatusService and lifecycle state. The Tauri composition root registers only `get_runtime_status`, maps typed core results to an allowlisted JSON response and converts failures to safe code/message pairs. The frontend's dedicated native module checks for Tauri, validates response shape and distinguishes browser preview from command failure. UI tests use mocked IPC and do not count as native IPC proof.
 
-The production CSP permits bundled self resources and Tauri IPC only; the single main-window capability grants the status command. `tauri_build::AppManifest` restricts that custom command to a generated permission. No shell, filesystem, HTTP, SQL, updater or account plugin is installed. The internal identifier `com.axenis.linkops` is proposed for owner approval before data/install paths depend on it.
+The production CSP permits bundled self resources and Tauri IPC only; the single main-window capability grants two read-only status commands. `tauri_build::AppManifest` restricts those commands to generated permissions. No shell, filesystem, HTTP, SQL, updater or account plugin is installed. The internal identifier `com.axenis.linkops` remains proposed for owner approval before distribution.
+
+## P01-03 implemented storage boundary
+
+`linkops-storage` owns the SQLx SQLite pool, migrations, single-process lock, scoped storage operations and protected database snapshots. `linkops-security` owns Windows ACL validation, current-user DPAPI, operator identity protection and native credential vault files. The Tauri composition root initializes them asynchronously and exposes only sanitized readiness through `get_local_storage_status`. React never receives raw storage or vault interfaces. The current writer coordinator is the interactive native process; a future service identity and authenticated IPC remain unresolved. See [migrations](DATABASE_MIGRATIONS.md), [vault](CREDENTIAL_VAULT.md) and [recovery](LOCAL_DATA_RECOVERY.md).
